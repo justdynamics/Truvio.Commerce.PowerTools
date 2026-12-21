@@ -3,7 +3,7 @@ using Dynamicweb.Security.Permissions;
 namespace Truvio.Commerce.PowerTools.Shared.Security;
 
 /// <summary>
-/// Access checks for the PowerTools suite. Every tool is read-only, so Read on its function
+/// Access checks for the PowerTools suite. No tool changes the site, so Read on its function
 /// grant is the only requirement. Checks fail CLOSED — an exception during evaluation
 /// denies access.
 /// </summary>

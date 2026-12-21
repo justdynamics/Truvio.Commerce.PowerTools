@@ -124,7 +124,13 @@ public sealed class DwCommerceExplainer
         };
 
         var rows = DwPriceRows.Read(product);
-        var providers = InstalledPriceProviders();
+        var installed = InstalledPriceProviders();
+        // Live Integration registers a price provider even when it never returns a price. Its
+        // settings say whether it can; only then does it make the winning row unknowable.
+        var liveIntegration = installed.Any(p => p.Name == DwLiveIntegration.PriceProviderType)
+            ? DwLiveIntegration.ReadSettings(shop?.Id ?? string.Empty, user) : null;
+        var providers = installed.Where(p => p.Name != DwLiveIntegration.PriceProviderType
+            || LiveIntegrationRules.ProviderCanSetPrice(liveIntegration, user is null)).ToList();
         var hostVersion = typeof(PriceManager).Assembly.GetName().Version ?? new Version(0, 0, 0);
         var rule = PriceRuleVersions.Resolve(hostVersion, HasDiscountApi, HasGroupApi);
         if (providers.Count > 0) rule = PriceSelectionRule.Unknown;
@@ -154,7 +160,9 @@ public sealed class DwCommerceExplainer
             rule = PriceSelectionRule.Unknown;
             matrix = PriceRowEvaluator.Evaluate(rows, lookup, rule, order.Keys.ToHashSet());
         }
-        var exclusive = providers.Where(p => p.Exclusive).Select(p => p.Name).ToList();
+        if (PriceSourceConflict.Describe(matrix, Services.Currencies.GetDefaultCurrency()?.Code ?? string.Empty, GroupName) is { } conflict)
+            warnings.Insert(0, conflict);
+        var exclusive = providers.Where(p => p.Exclusive).Select(p => ShortName(p.Name)).ToList();
         var dwSource = dwPrice.PriceSource switch
         {
             PriceSource.PriceMatrix => "Price matrix",
@@ -167,7 +175,7 @@ public sealed class DwCommerceExplainer
         if (dwPrice.PriceSource is null && dwPrice.Price == 0 && exclusive.Count > 0)
             warnings.Add($"SELLS AT ZERO: the exclusive price provider {string.Join(", ", exclusive)} returned no price for this context, and DW does not fall back to the product default price when an exclusive provider returns nothing (PriceManager.FindPrice) — the storefront shows {Format(dwPrice)}");
         else if (dwPrice.PriceSource == PriceSource.CustomProvider || exclusive.Count > 0)
-            warnings.Add($"A custom price provider is installed ({string.Join(", ", providers.Select(p => p.Name + (p.Exclusive ? " - exclusive" : "")))}) — the rows below show DW's standard matching set, which the provider {(exclusive.Count > 0 ? "replaces" : "may override")}");
+            warnings.Add($"A custom price provider is installed ({string.Join(", ", providers.Select(p => ShortName(p.Name) + (p.Exclusive ? " - exclusive" : "")))}) — the rows below show DW's standard matching set, which the provider {(exclusive.Count > 0 ? "replaces" : "may override")}");
         else if (rule != PriceSelectionRule.Unknown && dwPrice.PriceSource == PriceSource.PriceMatrix && matrix.Winner is null)
             warnings.Add("DW reports a price-matrix price but the built-in filters match no row — a price subscriber or provider is intervening");
         else if (dwPrice.PriceSource == PriceSource.ProductDefault && matrix.Winner is not null)
@@ -369,6 +377,8 @@ public sealed class DwCommerceExplainer
             ApplicableDiscountCount = applicableDiscountCount,
             QuantityPrices = quantityPrices,
             Warnings = warnings,
+            Notes = installed.Any(p => p.Name == DwLiveIntegration.PriceProviderType)
+                ? LiveIntegrationRules.Notes(liveIntegration, user is null) : [],
             Conversion = conversion
         };
 
@@ -420,7 +430,7 @@ public sealed class DwCommerceExplainer
                 {
                     var exclusive = false;
                     try { exclusive = Dynamicweb.Extensibility.AddIns.AddInManager.GetInstance<PriceProvider>(t)?.HandlePricesExclusively ?? false; } catch { }
-                    return (t.Name, exclusive);
+                    return (t.FullName ?? t.Name, exclusive);
                 })
                 .ToList();
         }
@@ -429,6 +439,11 @@ public sealed class DwCommerceExplainer
             return [("Provider discovery unavailable", false)];
         }
     }
+
+    private static string ShortName(string typeName) => typeName[(typeName.LastIndexOf('.') + 1)..];
+
+    private static string? GroupName(string groupId) =>
+        int.TryParse(groupId, out var id) ? UserManagementServices.UserGroups.GetGroupById(id)?.Name : null;
 
     /// <summary>
     /// DW's price for the requested quantity, with the price source preserved. Mirrors the
@@ -535,7 +550,7 @@ public sealed class DwCommerceExplainer
         }
     }
 
-    private static Currency? ResolveCurrency(string code, User? user)
+    internal static Currency? ResolveCurrency(string code, User? user)
     {
         if (!string.IsNullOrEmpty(code) && Services.Currencies.GetCurrency(code) is { } c)
             return c;
@@ -544,7 +559,7 @@ public sealed class DwCommerceExplainer
         return Services.Currencies.GetDefaultCurrency();
     }
 
-    private static Country? ResolveCountry(string code, User? user, string languageId)
+    internal static Country? ResolveCountry(string code, User? user, string languageId)
     {
         if (!string.IsNullOrEmpty(code) && Services.Countries.GetCountry(code) is { } c)
             return c;
@@ -557,7 +572,7 @@ public sealed class DwCommerceExplainer
         return Services.Countries.GetCountries().FirstOrDefault();
     }
 
-    private static Shop? ResolveShop(string shopId, Product product)
+    internal static Shop? ResolveShop(string shopId, Product product)
     {
         if (!string.IsNullOrEmpty(shopId) && Services.Shops.GetShop(shopId) is { } s)
             return s;
