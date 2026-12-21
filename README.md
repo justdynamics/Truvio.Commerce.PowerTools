@@ -24,7 +24,7 @@ Found a problem or have an idea? [Report it on GitHub](https://github.com/justdy
 | **Index & Query Inspector** | Search | Repositories and indexes with build status and full schema, field where-used (dangling / unused fields), a 17-rule query linter (IDX-W1…W17, incl. the blank-parameter leak that returns the whole index), and a live document browser that diffs product documents against the database. See [docs/index-inspector.md](docs/index-inspector.md). |
 | **Query Tester** | Search | Pick a query, supply parameter values, run it live: hits vs. defaults-only vs. index total, the executed Lucene query text, a clause-by-clause trace (active / dropped by blank parameter / unknown field / always true), per-clause impact, "why is document X not in the result", and ordered fix suggestions. See [docs/query-tester.md](docs/query-tester.md). |
 | **PIM Quality** | PIM | Catalog-wide product data quality, built on DW's own completeness scores: which product families are incomplete (ranked, scoped by group and language), which single *field* is missing on the most products, which language layer is behind, missing variant combinations, duplicate assets, broken image paths, and completion rules assigned to nothing. Rules PIM-W1…W8 — see [docs/pim-quality.md](docs/pim-quality.md). |
-| **Price Explainer** | Commerce | Found price, price-line discount, campaign savings and final unit price at the selected quantity; unit-price steps with their source; applicable price rows and rejected counts with bounded detail. Explains verified standard selection rules and shows provider prices without claiming a custom winner. Switch account, product, currency, shop, quantity and date in the toolbar. See [capabilities and limits](docs/price-explainer.md). |
+| **Price Explainer** | Commerce | Found price, price-line discount, campaign savings and final unit price at the selected quantity; unit-price steps with their source; applicable price rows and rejected counts with bounded detail. Explains verified standard selection rules and shows provider prices without claiming a custom winner. Warns when agreements compete on the same priority, says when the ERP prices the cart, and can ask Business Central for its price on a click. Switch account, product, currency, shop, quantity and date in the toolbar. See [capabilities and limits](docs/price-explainer.md). |
 
 **Settings** (PowerTools ▸ Settings) tune every tool: linter suppressions (rule ids, parameter names, queries), stale/bloat thresholds, picker caps, Price Explainer presets, per-section toggles. Suppressed findings are always shown as a "hidden by settings" count. See [docs/settings.md](docs/settings.md).
 
@@ -129,7 +129,7 @@ Use the release helper to rebuild, test, pack and verify each line:
 ```
 
 Install the .NET 8 and .NET 10 SDKs/runtimes for all three lines. This release builds
-`0.13.10-beta`, `0.13.11-beta` and `0.13.12-beta`; its tag is `v0.13.10-beta`.
+`0.13.20-beta`, `0.13.21-beta` and `0.13.22-beta`; its tag is `v0.13.20-beta`.
 PR checks build all three; a tag publishes them after the version and floor guards pass.
 See the [version scheme and guards](docs/price-explainer.md#package-lines).
 

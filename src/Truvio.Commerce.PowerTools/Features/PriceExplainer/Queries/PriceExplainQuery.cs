@@ -43,6 +43,9 @@ public sealed class PriceExplainQuery : DataQueryModelBase<PriceExplainModel>
     /// <summary>Resolves a toolbar product pick (<c>product~variant~language</c>).</summary>
     public string ProductPickToken { get; set; } = string.Empty;
 
+    /// <summary>Points at the answer of an "Ask Business Central" click; loading it never asks again.</summary>
+    public string ErpAnswerToken { get; set; } = string.Empty;
+
     /// <summary>A pick token wins over whatever the URL carried for that dimension.</summary>
     private void ResolvePicks()
     {
@@ -102,7 +105,8 @@ public sealed class PriceExplainQuery : DataQueryModelBase<PriceExplainModel>
                 ProductName = report.Context.FirstOrDefault(c => c.Label == "Product").Value ?? string.Empty,
                 Visible = report.Visibility.Visible,
                 Steps = report.Steps,
-                Rows = ToRows(report, PowerToolsSettings.Positive(DwPowerToolsSettings.Current.PriceRowCap, DefaultPriceRowCap))
+                Rows = ToRows(report, PowerToolsSettings.Positive(DwPowerToolsSettings.Current.PriceRowCap, DefaultPriceRowCap),
+                    ErpAnswerToken.Length == 0 ? null : ErpAnswerRows())
             };
         }
         catch (Exception ex)
@@ -118,7 +122,12 @@ public sealed class PriceExplainQuery : DataQueryModelBase<PriceExplainModel>
     /// <summary>Price-matrix rows rendered before the section truncates; overridable in settings.</summary>
     internal const int DefaultPriceRowCap = 100;
 
-    internal static List<ExplainRowModel> ToRows(ExplainReport report, int priceRowCap = DefaultPriceRowCap)
+    private IReadOnlyList<ReportNote> ErpAnswerRows() =>
+        ErpAskStore.Get(ErpAnswerToken, DwErpAsk.Key(ToRequest())) is { } answer ? ErpAnswerNotes.For(answer, Quantity <= 0 ? 1 : Quantity)
+            : [new("Business Central", "No answer", "info", string.Empty, "This answer is no longer kept, or it was for another context. Ask again to get a new one")];
+
+    internal static List<ExplainRowModel> ToRows(ExplainReport report, int priceRowCap = DefaultPriceRowCap,
+        IReadOnlyList<ReportNote>? erpAnswer = null)
     {
         var rowCap = priceRowCap > 0 ? priceRowCap : DefaultPriceRowCap;
         var rows = new List<ExplainRowModel>();
@@ -133,6 +142,11 @@ public sealed class PriceExplainQuery : DataQueryModelBase<PriceExplainModel>
         Add("Price", "Campaign discounts", "Selected", "info", report.DwDiscountTotal, report.DiscountSelectionBehavior);
         Add("Price", "Final unit price", "Pays", "win", report.DwFinalPrice, "Found price minus price-line discount and campaign savings; see limitations below");
         Add("Price", "Line total", "Chosen quantity", "info", report.LineTotal, report.AllowFlags);
+        if (erpAnswer is not null)
+        {
+            Header("Business Central");
+            foreach (var n in erpAnswer) Add("Business Central", n.Item, n.Verdict, n.Kind, n.Value, n.Why);
+        }
         Header("Price steps");
         Header("Result");
         Add("Result", "Sees the product", report.Visibility.Visible ? "Yes" : "No",
@@ -149,6 +163,8 @@ public sealed class PriceExplainQuery : DataQueryModelBase<PriceExplainModel>
                     f.Severity == FindingSeverity.Critical ? "reject" : "warn", string.Empty,
                     $"{f.Title} — {f.Detail}");
         }
+
+        foreach (var n in report.Notes) Add("Result", n.Item, n.Verdict, n.Kind, n.Value, n.Why);
 
         foreach (var warning in report.Warnings)
             Add("Result", "Warning", "Check", "warn", string.Empty, warning);

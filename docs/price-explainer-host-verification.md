@@ -23,6 +23,27 @@ Still unverified: Base on a 10.8.4–10.25.4 host, maximum limits and
 `RoundDiscountPerQuantity`, extender discounts, a custom price provider, toolbar/URL
 state by hand, and query counts and memory at volume.
 
+## Live Integration results
+
+Local packages **0.13.20-beta family**, checked 2026-12-21 with Live Integration 10.21.10 and a
+mock Business Central web service behind a normal endpoint. **No real Business Central was used.**
+
+| Check | Dynamicweb 10.28.19, Discount line |
+|---|---|
+| Site without Live Integration | Loads, no button, no Live Integration lines |
+| Live prices off, cart communication Full | Winner named; "Set by the ERP" with the connection's name |
+| Two user groups and an own price on priority 10 | Warning lists the three net amounts |
+| Ask, live prices off | Test cart; the mock received `CreateOrder` False; its price shown |
+| Ask, live prices on | Product price request; its price shown; no winner claimed |
+| Two connections chosen by shop, checkout-only setting | The shop's own connection was used and named; "Set at checkout" |
+| ERP error, empty answer, unreadable answer, dropped connection | Each shown as failed; the ERP's error text shown |
+| Click after a dropped connection | "No answer", because Live Integration had marked the connection |
+| Cart communication off, or anonymous where not allowed | No button |
+| Orders, order lines and the order identity value, before and after all clicks | 18 / 26 / 18, unchanged |
+| Reloading the page with an answer | 0 requests to the ERP |
+
+Live Integration reads its settings file once. After editing the file by hand, restart the site.
+
 ## Repeat the verification
 
 Use disposable hosts only. Build with `.github/scripts/build-line.ps1`; install Base on
@@ -30,9 +51,9 @@ Use disposable hosts only. Build with `.github/scripts/build-line.ps1`; install 
 
 | Line | Package |
 |---|---|
-| Base | `Truvio.Commerce.PowerTools.0.13.10-beta.nupkg` |
-| Discount | `Truvio.Commerce.PowerTools.0.13.11-beta.nupkg` |
-| Groups | `Truvio.Commerce.PowerTools.0.13.12-beta.nupkg` |
+| Base | `Truvio.Commerce.PowerTools.0.13.20-beta.nupkg` |
+| Discount | `Truvio.Commerce.PowerTools.0.13.21-beta.nupkg` |
+| Groups | `Truvio.Commerce.PowerTools.0.13.22-beta.nupkg` |
 
 Verify `AddinInstalled` lists PowerTools and its queries resolve. Check AddInManager TypeLoadErrors,
 open PowerTools > Commerce > Price Explainer, and inspect GeneralLog errors after rendering.

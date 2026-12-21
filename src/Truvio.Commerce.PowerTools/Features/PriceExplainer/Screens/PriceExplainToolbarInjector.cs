@@ -3,6 +3,7 @@ using Dynamicweb.CoreUI.Actions.Implementations;
 using Dynamicweb.CoreUI.Layout;
 using Dynamicweb.CoreUI.Screens;
 using Icon = Dynamicweb.CoreUI.Icons.Icon;
+using Truvio.Commerce.PowerTools.Features.PriceExplainer.Commands;
 using Truvio.Commerce.PowerTools.Features.PriceExplainer.Dw;
 using Truvio.Commerce.PowerTools.Features.PriceExplainer.Queries;
 using Truvio.Commerce.PowerTools.Features.ProductPreview.Dw;
@@ -75,6 +76,25 @@ public sealed class PriceExplainToolbarInjector : ScreenInjector<PriceExplainScr
                 Quantity = q.Quantity,
                 Date = q.Date
             }));
+
+        // The ERP is asked by this click only. The next screen reads the kept answer.
+        var askToken = Guid.NewGuid().ToString("N");
+        if (DwErpAsk.CanAsk(q.ToRequest()))
+            ToolbarSwitch.AddButton(layout, "Ask Business Central", Icon.QuestionCircle,
+                RunCommandAction.For(new AskErpCommand
+                {
+                    Token = askToken,
+                    AccountKey = q.AccountKey,
+                    ProductId = q.ProductId,
+                    VariantId = q.VariantId,
+                    LanguageId = q.LanguageId,
+                    CurrencyCode = q.CurrencyCode,
+                    CountryCode = q.CountryCode,
+                    ShopId = q.ShopId,
+                    Quantity = q.Quantity,
+                    Date = q.Date
+                }).WithOnSuccess(NavigateScreenAction.To<PriceExplainScreen>()
+                    .With(PriceExplainScreen.Copy(q, x => x.ErpAnswerToken = askToken)).WithForceReload()));
 
         // Opens the storefront PDP in a new tab — the mapped (or auto-detected) product page
         // with the product in context. Renders as the browser's own frontend session.

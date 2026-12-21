@@ -38,6 +38,9 @@ public sealed class ExplainReport
 
     public IReadOnlyList<string> Warnings { get; init; } = [];
 
+    /// <summary>Who sets the price besides Dynamicweb: the Live Integration settings, read and explained.</summary>
+    public IReadOnlyList<ReportNote> Notes { get; init; } = [];
+
     /// <summary>How the shown price was converted out of the default currency; null = no conversion.</summary>
     public ConversionExplanation? Conversion { get; init; }
 
