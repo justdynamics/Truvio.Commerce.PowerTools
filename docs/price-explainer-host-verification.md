@@ -42,6 +42,14 @@ mock Business Central web service behind a normal endpoint. **No real Business C
 | Orders, order lines and the order identity value, before and after all clicks | 18 / 26 / 18, unchanged |
 | Reloading the page with an answer | 0 requests to the ERP |
 
+On **Dynamicweb 10.30.11 with the Groups line** (.NET 10) the same setup was repeated for live
+prices off with cart communication Full: winner named, warning for a customer price group next to
+an own price, a price and an ERP error from the mock, `CreateOrder` False, 41 orders and 71 order
+lines before and after.
+
+Not yet proven: a real Business Central, and any 10.29 host. The rule for 10.29.15, 10.29.16 and
+10.29.17 was compared in the decompiled packages only.
+
 Live Integration reads its settings file once. After editing the file by hand, restart the site.
 
 ## Repeat the verification
