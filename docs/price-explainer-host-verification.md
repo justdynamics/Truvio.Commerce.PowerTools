@@ -47,8 +47,12 @@ prices off with cart communication Full: winner named, warning for a customer pr
 an own price, a price and an ERP error from the mock, `CreateOrder` False, 41 orders and 71 order
 lines before and after.
 
-Not yet proven: a real Business Central, and any 10.29 host. The rule for 10.29.15, 10.29.16 and
-10.29.17 was compared in the decompiled packages only.
+On **Dynamicweb 10.29.17 with the Discount line** the same setup was repeated for live prices off
+and on: winner named, the three-way warning, a price, an ERP error, an empty answer and a dropped
+connection, `CreateOrder` False, 18 orders and 26 order lines before and after.
+
+Not yet proven: a real Business Central. The rule for 10.29.15 and 10.29.16 was compared in the
+decompiled packages and is identical to 10.29.17.
 
 Live Integration reads its settings file once. After editing the file by hand, restart the site.
 
