@@ -1,5 +1,6 @@
 using System.Globalization;
 using Truvio.Commerce.PowerTools.Features.IndexInspector.Core;
+using Truvio.Commerce.PowerTools.Shared.Strings;
 
 namespace Truvio.Commerce.PowerTools.Features.QueryTester.Core;
 
@@ -549,7 +550,7 @@ public static class QueryDiagnosis
     {
         if (string.IsNullOrEmpty(value))
             return string.Empty;
-        return value.Length <= max ? value : value[..max] + "...";
+        return value.Length <= max ? value : StringCut.Head(value, max) + "...";
     }
 
     private static IReadOnlyList<Suggestion> Order(List<Suggestion> suggestions) =>

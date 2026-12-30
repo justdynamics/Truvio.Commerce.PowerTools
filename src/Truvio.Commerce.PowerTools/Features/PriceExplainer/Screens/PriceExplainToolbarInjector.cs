@@ -8,6 +8,7 @@ using Truvio.Commerce.PowerTools.Features.PriceExplainer.Dw;
 using Truvio.Commerce.PowerTools.Features.PriceExplainer.Queries;
 using Truvio.Commerce.PowerTools.Features.ProductPreview.Dw;
 using Truvio.Commerce.PowerTools.Shared.AdminUI;
+using Truvio.Commerce.PowerTools.Shared.Strings;
 
 namespace Truvio.Commerce.PowerTools.Features.PriceExplainer.Screens;
 
@@ -117,7 +118,7 @@ public sealed class PriceExplainToolbarInjector : ScreenInjector<PriceExplainScr
 
     /// <summary>A shop name short enough for the context label — the panel shows it in full.</summary>
     private static string Shorten(string name) =>
-        name.Length <= 16 ? name : name[..15].TrimEnd() + "…";
+        name.Length <= 16 ? name : StringCut.Head(name, 15).TrimEnd() + "…";
 
     private static IReadOnlyList<T> SafeList<T>(Func<IReadOnlyList<T>> source)
     {

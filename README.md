@@ -45,7 +45,8 @@ src/Truvio.Commerce.PowerTools/
                              view models, commands, pickers, breadcrumb path providers)
   Shared/                    used by more than one feature: Diagnostics (Finding),
                              Principals (accounts), Currency, Navigation (area + sections),
-                             Security (permission entity), AdminUI (badges, toolbar, pickers)
+                             Security (permission entity), AdminUI (badges, toolbar, pickers),
+                             Strings (cutting a text for display)
 tests/Truvio.Commerce.PowerTools.Tests/
   Features/<Feature>/        mirrors the feature folders
 ```

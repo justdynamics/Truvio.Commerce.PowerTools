@@ -1,4 +1,5 @@
 using Truvio.Commerce.PowerTools.Shared.Diagnostics;
+using Truvio.Commerce.PowerTools.Shared.Strings;
 
 namespace Truvio.Commerce.PowerTools.Features.OperationsConsole.Core.Rules;
 
@@ -32,5 +33,5 @@ public sealed class FailingTaskRule : IOperationsRule
     }
 
     internal static string Truncate(string value, int max) =>
-        value.Length <= max ? value : value[..max] + " …";
+        value.Length <= max ? value : StringCut.Head(value, max) + " …";
 }
