@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Xml;
+using Truvio.Commerce.PowerTools.Shared.Strings;
 
 namespace Truvio.Commerce.PowerTools.Features.PriceExplainer.Core;
 
@@ -141,7 +142,7 @@ public static class ErpMessages
     private static string Said(XmlDocument response) =>
         response.DocumentElement?.InnerText.Trim() is { Length: > 0 } text ? $" It said: {Shorten(text)}" : string.Empty;
 
-    private static string Shorten(string text) => text.Length <= MaxMessage ? text : text[..MaxMessage] + "…";
+    private static string Shorten(string text) => text.Length <= MaxMessage ? text : StringCut.Head(text, MaxMessage) + "…";
 
     private static XmlDocument Load(string xml)
     {

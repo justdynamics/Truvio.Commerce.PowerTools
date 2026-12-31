@@ -2,6 +2,7 @@ using Dynamicweb.CoreUI.Data;
 using Truvio.Commerce.PowerTools.Features.IndexInspector.Dw;
 using Truvio.Commerce.PowerTools.Features.IndexInspector.Models;
 using Truvio.Commerce.PowerTools.Features.QueryTester.Core;
+using Truvio.Commerce.PowerTools.Shared.Strings;
 
 namespace Truvio.Commerce.PowerTools.Features.IndexInspector.Queries;
 
@@ -155,7 +156,7 @@ public sealed class DocumentBrowserQuery : DataQueryListBase<DocumentRowModel, D
     {
         if (string.IsNullOrEmpty(value))
             return string.Empty;
-        return value.Length <= max ? value : value[..max] + "...";
+        return value.Length <= max ? value : StringCut.Head(value, max) + "...";
     }
 
     protected override IEnumerable<DocumentRowModel> MapModels(IEnumerable<DocumentRowModel> items) => items;

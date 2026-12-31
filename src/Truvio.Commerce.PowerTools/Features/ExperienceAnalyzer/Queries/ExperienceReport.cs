@@ -4,6 +4,7 @@ using Truvio.Commerce.PowerTools.Features.ExperienceAnalyzer.Models;
 using Truvio.Commerce.PowerTools.Features.IndexInspector.Models;
 using Truvio.Commerce.PowerTools.Shared.AdminUI;
 using Truvio.Commerce.PowerTools.Shared.Principals;
+using Truvio.Commerce.PowerTools.Shared.Strings;
 
 namespace Truvio.Commerce.PowerTools.Features.ExperienceAnalyzer.Queries;
 
@@ -286,5 +287,5 @@ internal static class ExperienceReport
 
     /// <summary>Account names can be long; the title has to stay one line.</summary>
     private static string Short(string name) =>
-        name.Length <= 22 ? name : name[..21].TrimEnd() + "…";
+        name.Length <= 22 ? name : StringCut.Head(name, 21).TrimEnd() + "…";
 }

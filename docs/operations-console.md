@@ -106,10 +106,13 @@ against the top-15 list the screen shows.
   **`Activity`** and resolves it lazily inside `Run()` via `JobQueue.RunJob(Activity, Task)`. Nothing
   checks it at save time, which is exactly the "broken task→activity link" breakage OPS-W4 reports.
 - Run state comes from the marker files DW writes beside the run logs in
-  `/Files/System/Log/DataIntegration[/{group}]`: `{safeName}_lastrun.log` holds the start timestamp and
+  `/Files/System/Log/DataIntegration[/{group}]`: `{safeName}_lastrun.log` holds the start timestamp
+  (`yyyy-MM-dd'T'HH:mm:ss`, local time, read without a culture) and
   `{safeName}_lastrunresult.log` holds a `JobResult` name — `Unknown` / `Completed` / `Failed` /
   `CompletedWithError` (`Job.LastRun`, `Job.LastRunResult`). `safeName` is `Task.MakeSafeFileName(Name)`.
-  Run logs are `{safeName}{yyyyMMdd-HHmmss…}.log` in the same folder.
+  Run logs are `{safeName}{yyyyMMdd-HHmmss…}.log` in the same folder, with `_{taskId}` after the stamp
+  when a scheduled task started the run. Only a file whose name continues with that stamp right after
+  the activity name counts, so "Import products" does not show the log of "Import products full".
 - **The job files are parsed, not loaded through the DW API**, on purpose:
   - `Job.GetJobFiles()` calls `Directory.CreateDirectory(JobFolder)` when the folder is missing — a write.
   - The `Job(string path, string logFile)` constructor instantiates the source and destination provider

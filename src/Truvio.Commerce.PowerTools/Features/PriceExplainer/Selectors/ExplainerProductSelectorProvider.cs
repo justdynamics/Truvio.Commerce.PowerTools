@@ -6,6 +6,7 @@ using Dynamicweb.CoreUI.Editors.Selectors;
 using Dynamicweb.CoreUI.Lists;
 using Dynamicweb.CoreUI.Lists.ViewMappings;
 using Dynamicweb.CoreUI.Screens;
+using Truvio.Commerce.PowerTools.Features.PriceExplainer.Core;
 using Truvio.Commerce.PowerTools.Features.PriceExplainer.Models;
 using Truvio.Commerce.PowerTools.Features.PriceExplainer.Queries;
 
@@ -15,11 +16,11 @@ namespace Truvio.Commerce.PowerTools.Features.PriceExplainer.Selectors;
 /// The searchable product picker for the Price Explainer's toolbar, over the same
 /// <see cref="ProductPickQuery"/> as the full-screen picker (variants included, so a
 /// variant-specific price can be explained). The selected id encodes product, variant and
-/// language as <c>product~variant~language</c> — <see cref="PriceExplainQuery"/> splits it.
+/// language as <c>product~variant~language</c> (<see cref="ProductPickId"/>), which <see cref="PriceExplainQuery"/> splits.
 /// </summary>
 public sealed class ExplainerProductSelectorProvider : SelectorProviderBase<string>, ISearchable
 {
-    public const char IdSeparator = '~';
+    public const char IdSeparator = ProductPickId.Separator;
 
     public ExplainerProductSelectorProvider() : base(1)
     {
@@ -48,7 +49,7 @@ public sealed class ExplainerProductSelectorProvider : SelectorProviderBase<stri
                 ? null
                 : SelectorItemSelectedAction.Item(new SelectedItem
                 {
-                    Id = string.Join(IdSeparator, model.ProductId, model.VariantId, model.LanguageId),
+                    Id = ProductPickId.Join(model.ProductId, model.VariantId, model.LanguageId),
                     Name = model.Name
                 }),
             GetListItemContextActions: null,
@@ -60,7 +61,7 @@ public sealed class ExplainerProductSelectorProvider : SelectorProviderBase<stri
         selectedValues?.Select(value => new SelectedItem
         {
             Id = value,
-            Name = value.Split(IdSeparator)[0]
+            Name = ProductPickId.Split(value).ProductId
         });
 
     private static IEnumerable<RowViewMapping> Mappings()

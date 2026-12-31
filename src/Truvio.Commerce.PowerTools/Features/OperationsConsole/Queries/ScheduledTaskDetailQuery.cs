@@ -5,6 +5,7 @@ using Truvio.Commerce.PowerTools.Features.OperationsConsole.Dw;
 using Truvio.Commerce.PowerTools.Features.OperationsConsole.Models;
 using Truvio.Commerce.PowerTools.Features.Settings.Core;
 using Truvio.Commerce.PowerTools.Features.Settings.Dw;
+using Truvio.Commerce.PowerTools.Shared.Strings;
 
 namespace Truvio.Commerce.PowerTools.Features.OperationsConsole.Queries;
 
@@ -151,6 +152,6 @@ public sealed class ScheduledTaskDetailQuery : DataQueryModelBase<ScheduledTaskD
     private static string Shorten(string value)
     {
         var single = value.Replace("\r", " ").Replace("\n", " ").Trim();
-        return single.Length <= 300 ? single : single[..300] + " …";
+        return single.Length <= 300 ? single : StringCut.Head(single, 300) + " …";
     }
 }

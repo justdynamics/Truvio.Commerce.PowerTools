@@ -137,9 +137,7 @@ internal static class DwActivityReader
         var lastRunFile = Path.Combine(folder, $"{safeName}_lastrun.log");
         var resultFile = Path.Combine(folder, $"{safeName}_lastrunresult.log");
 
-        DateTime? lastRun = null;
-        if (File.Exists(lastRunFile) && DateTime.TryParse(ReadAllTextSafe(lastRunFile), out var parsed))
-            lastRun = parsed;
+        var lastRun = File.Exists(lastRunFile) ? ActivityRunFiles.ParseLastRun(ReadAllTextSafe(lastRunFile)) : null;
 
         var result = File.Exists(resultFile) ? ReadAllTextSafe(resultFile).Trim() : string.Empty;
         if (string.IsNullOrEmpty(result))
@@ -188,7 +186,8 @@ internal static class DwActivityReader
 
     /// <summary>
     /// Run logs are named <c>{safeName}{yyyyMMdd-HHmmss…}.log</c> in the activity's log folder,
-    /// alongside the <c>_lastrun</c> markers (which the prefix match must not pick up).
+    /// alongside the <c>_lastrun</c> markers and the logs of every activity whose name starts
+    /// with this name (none of which the prefix match may pick up).
     /// </summary>
     private static List<FileInfo> RunLogs(string name, string group)
     {
@@ -201,7 +200,8 @@ internal static class DwActivityReader
         {
             return new DirectoryInfo(folder)
                 .GetFiles($"{safeName}*.log")
-                .Where(f => !f.Name.EndsWith("_lastrun.log", StringComparison.OrdinalIgnoreCase)
+                .Where(f => ActivityRunFiles.IsRunLog(f.Name, safeName)
+                         && !f.Name.EndsWith("_lastrun.log", StringComparison.OrdinalIgnoreCase)
                          && !f.Name.EndsWith("_lastrunresult.log", StringComparison.OrdinalIgnoreCase))
                 .OrderByDescending(f => f.LastWriteTime)
                 .ToList();

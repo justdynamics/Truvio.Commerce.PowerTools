@@ -54,11 +54,11 @@ public sealed class PriceExplainQuery : DataQueryModelBase<PriceExplainModel>
 
         if (!string.IsNullOrEmpty(ProductPickToken) && PickStore.Get(ProductPickToken) is { Length: > 0 } picked)
         {
-            var parts = picked.Split(Selectors.ExplainerProductSelectorProvider.IdSeparator);
-            ProductId = parts[0];
-            VariantId = parts.Length > 1 ? parts[1] : string.Empty;
-            if (parts.Length > 2 && !string.IsNullOrEmpty(parts[2]))
-                LanguageId = parts[2];
+            var (productId, variantId, languageId) = ProductPickId.Split(picked);
+            ProductId = productId;
+            VariantId = variantId;
+            if (!string.IsNullOrEmpty(languageId))
+                LanguageId = languageId;
         }
     }
 
